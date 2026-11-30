@@ -50,6 +50,99 @@ jobs:
             --revision "$CAPTURE_REVISION" \
             --page "$REPRESENTATIVE_PAGE" \
             --output "$RUNNER_TEMP/hosted-probe"
+      - name: Record observed math host counts on the affected pages
+        if: ${{ !cancelled() }}
+        run: |
+          export NODE_PATH="$RUNNER_TEMP/math-runtime/node_modules"
+          for page in learning/MILESTONES.md learning/PRESKILL_BRIDGE.md; do
+            diagnostic="$RUNNER_TEMP/hosted-diagnostic/${page##*/}"
+            mkdir -p "$diagnostic"
+            python3 verification/hosted_math/check_rendered_math.py inventory --root "$GITHUB_WORKSPACE/checked-source" --repository "$GITHUB_REPOSITORY" --revision "$CAPTURE_REVISION" --page "$page" --output "$diagnostic/inventory.json"
+            node - "$diagnostic/inventory.json" "$diagnostic" <<'HOSTED_DIAGNOSTIC'
+          'use strict';
+          const {chromium}=require('playwright');
+          const {writeFile,readFile,mkdir}=require('node:fs/promises');
+          const {join}=require('node:path');
+          const {setTimeout:wait}=require('node:timers/promises');
+          const [inventoryFile,output]=process.argv.slice(2);
+          (async () => {
+           const source=JSON.parse(await readFile(inventoryFile,'utf8')).pages[0];
+           await mkdir(output,{recursive:true});
+           const browser=await chromium.launch({headless:true});
+           try {
+            for (const width of [1440,760]) {
+             const context=await browser.newContext({viewport:{width,height:960}});
+             try {
+              const page=await context.newPage();
+              const response=await page.goto(source.url,{waitUntil:'domcontentloaded',timeout:60000});
+              const htmlPath=join(output,`diagnostic-${width}.html`);
+              if(response?.status()!==200 || page.url()!==source.url){
+                await writeFile(htmlPath,await page.content());
+                await writeFile(join(output,`diagnostic-${width}.json`),JSON.stringify({width,expected:source.url,url:page.url(),status:response?.status()},null,2));
+                continue;
+              }
+              const article=page.locator('article.markdown-body').first();
+              await article.waitFor({state:'visible',timeout:30000});
+              for(let y=0;y<await page.evaluate(() => document.body.scrollHeight);y+=800){
+                await page.evaluate(top => window.scrollTo(0,top),y); await wait(75);
+              }
+              await page.evaluate(() => window.scrollTo(0,0));
+              await wait(5000);
+              const observation=await article.evaluate(root=>{
+                const hosts=[...root.querySelectorAll('math-renderer')];
+                const usable=hosts.filter(h=>!!h.querySelector('math'));
+                return {hosts:hosts.length,math:usable.length,unparsed:root.innerText.split('\n').filter(x=>x.includes('
+        if: ${{ !cancelled() }}
+        run: |
+          export NODE_PATH="$RUNNER_TEMP/math-runtime/node_modules"
+          node verification/hosted_math/capture_hosted_math.cjs \
+            --root "$GITHUB_WORKSPACE/checked-source" \
+            --repository "$GITHUB_REPOSITORY" \
+            --revision "$CAPTURE_REVISION" \
+            --output "$RUNNER_TEMP/hosted-first" || {
+              result=$?
+              if test -f "$RUNNER_TEMP/hosted-first/hosted-report.json" &&
+                 grep -Eq 'HTTP (502|503|504)' "$RUNNER_TEMP/hosted-first/hosted-report.json"; then
+                node verification/hosted_math/capture_hosted_math.cjs \
+                  --root "$GITHUB_WORKSPACE/checked-source" \
+                  --repository "$GITHUB_REPOSITORY" \
+                  --revision "$CAPTURE_REVISION" \
+                  --output "$RUNNER_TEMP/hosted-resume" \
+                  --resume-from "$RUNNER_TEMP/hosted-first"
+              else
+                exit "$result"
+              fi
+            }
+      - name: Retain the captures and comparison reports
+        if: always()
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: hosted-math-${{ env.CAPTURE_REVISION }}-${{ github.run_attempt }}
+          path: |
+            ${{ runner.temp }}/hosted-first
+            ${{ runner.temp }}/hosted-resume
+            ${{ runner.temp }}/hosted-probe
+            ${{ runner.temp }}/hosted-diagnostic
+          if-no-files-found: error
+          retention-days: 14
+)),
+                  formulas:hosts.map(h=>[h.querySelector('math')?.getAttribute('data-latex')||h.textContent.trim(),h.className]),
+                  errors:[...root.querySelectorAll('merror,[data-mjx-error],.katex-error,math-renderer .flash-error')].map(e=>e.textContent.trim())};
+              });
+              await writeFile(htmlPath,await page.content());
+              await page.screenshot({path:join(output,`diagnostic-${width}.png`),fullPage:true});
+              await writeFile(join(output,`diagnostic-${width}.json`),JSON.stringify({width,url:source.url,status:response.status(),expected:source.expressions.map(x=>x.tex),...observation},null,2));
+              console.log(JSON.stringify({width,status:response.status(),expected:source.expressions.length,hosts:observation.hosts,math:observation.math,unparsed:observation.unparsed,errors:observation.errors}));
+             } finally {
+              await context.close();
+             }
+            }
+           } finally {
+            await browser.close();
+           }
+          })().catch(error=>{console.error(error);process.exitCode=1;});
+          HOSTED_DIAGNOSTIC
+          done
       - name: Compare all hosted pages at both widths
         if: ${{ !cancelled() }}
         run: |
