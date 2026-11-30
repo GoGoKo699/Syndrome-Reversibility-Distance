@@ -324,7 +324,7 @@ Each milestone gives a central question, an understanding target, earlier depend
 
 **Source pointers.** P §§7.2–7.4 and 7.10.4 supplies correction and encoded-operator foundations; [Gate/readout theorem §1](../science/gate_readout_tradeoff.md#1-notation-and-hypotheses) and [Bridge §12](PRESKILL_BRIDGE.md#12-two-tasks-on-the-same-code) develop the additional Hamiltonian model and native resources locally.
 
-**Rotated-patch comparison.** Use the [same-patch bridge](PRESKILL_BRIDGE.md#reversible-readout-and-calibration-on-one-rotated-patch) to identify a third experiment: repeated measurements on fresh blocks estimate the sign class of a static pure-$Z$ drift. The known magnitudes and that class determine the branch inverse used in the readout experiment.
+**Rotated-patch comparison.** Use the [same-patch bridge](PRESKILL_BRIDGE.md#reversible-readout-and-calibration-on-one-rotated-patch) to identify a third experiment: repeated measurements on fresh blocks estimate the sign class of a static pure $Z$ drift. The known magnitudes and that class determine the branch inverse used in the readout experiment.
 
 ### M26: Minimum gate locality forces a readout witness
 
@@ -380,7 +380,7 @@ Each milestone gives a central question, an understanding target, earlier depend
 
 **Central question.** What new information about a stabilizer code is obtained by combining the readout theorem, sharp error law, same-parameter family and gate consequences?
 
-**Understanding target.** Connect logical effects, exact-support separation, even circuits, all-recovery weak-angle loss and the physical-CNOT family into the main readout result. Explain the locality obstruction and the protected coexistence constructions on unchanged codes. On the odd rotated patch, distinguish the conditional inverse for a known unitary, the $d$-site calibration of a repeatable pure-$Z$ drift, and the interaction-order bound for protecting a logical $Z$ gate from discrete faults.
+**Understanding target.** Connect logical effects, exact-support separation, even circuits, all-recovery weak-angle loss and the physical-CNOT family into the main readout result. Explain the locality obstruction and the protected coexistence constructions on unchanged codes. On the odd rotated patch, distinguish the conditional inverse for a known unitary, the $d$-site calibration of a repeatable pure $Z$ drift, and the interaction-order bound for protecting a logical $Z$ gate from discrete faults.
 
 **Dependencies and story role.** M12–M29. This completes the narrative by integrating its local mechanisms into their global meaning, significance and limits.
 
