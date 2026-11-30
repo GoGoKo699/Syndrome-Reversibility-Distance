@@ -4,7 +4,7 @@ A prescribed error-syndrome measurement can reveal logical information after an 
 
 The map has **12 background/preliminaries milestones** and **18 narrative/innovation milestones**. The background joins physical Paulis, stabilizer measurements, logical channels and recovery into the complete experiment. The narrative joins exact-support orbits, logical circuits, recovery bounds and code constructions into the main readout results, then derives their consequences for protected control. The allocation gives most of the second phase to the readout classification and sharp exponent. The gate results enter as consequences and coexistence constructions, with their separate operational assumptions intact. The milestones supply global understanding, while the [scientific pages](../science/model.md) retain the complete specialist arguments.
 
-The one common educational anchor for this project and [Error-Transparent Locality](https://github.com/GoGoKo699/Error-Transparent-Locality) is **John Preskill, *Quantum Information*, Chapter 7, “Quantum Error Correction,” updated March 2026**: [official chapter](https://www.preskill.caltech.edu/ph219/chap7_26_6A.pdf), linked from the [author's course index](https://preskill.caltech.edu/ph229/index.html). Below, **P** refers to that chapter. The [Preskill bridge](PRESKILL_BRIDGE.md) translates its conventions and supplies the additional branch-recovery, channel-metric, Clifford/CNOT and protected-control steps locally. Research citations retain their attribution role and do not add educational anchors.
+This project shares one educational anchor with [Error-Transparent Locality](https://github.com/GoGoKo699/Error-Transparent-Locality) and [Coherent Syndrome Calibration](https://github.com/GoGoKo699/Coherent-Syndrome-Calibration). Below, **P** refers to the [author-hosted March 2026 draft of Chapter 7](https://www.preskill.caltech.edu/ph219/chap7_26_6A.pdf), “Quantum Error Correction,” in John Preskill's *Quantum Information*. The [Preskill bridge](PRESKILL_BRIDGE.md) translates its conventions and supplies the additional branch-recovery, channel-metric, Clifford/CNOT and protected-control steps locally. Research citations retain their attribution role.
 
 | Verified anchor location | Foundation used here |
 |---|---|
@@ -16,6 +16,7 @@ The one common educational anchor for this project and [Error-Transparent Locali
 | P §7.10.4, “Encoded qubits” | Logical Pauli labels and the quotient by stabilizers |
 | P §7.11, “The 5-Qubit Code,” including Eq. (7.150) | The seed code and syndrome measurement |
 | P §7.17, “Concatenated codes” | Recursive encoding; the project proves its exact family parity and distance properties |
+| P §7.14 and §§7.18.2–7.18.4 | Complementary supports, CSS chains and planar logical strings for the three experiments on a rotated patch |
 
 Each milestone gives a central question, an understanding target, earlier dependencies and its role in the story, a conceptual connection, and source pointers. Research-level recovery results and prior coherent-error mechanisms retain their separate attribution in [related work](../references/RELATED_WORK.md).
 
@@ -323,6 +324,8 @@ Each milestone gives a central question, an understanding target, earlier depend
 
 **Source pointers.** P §§7.2–7.4 and 7.10.4 supplies correction and encoded-operator foundations; [Gate/readout theorem §1](../science/gate_readout_tradeoff.md#1-notation-and-hypotheses) and [Bridge §12](PRESKILL_BRIDGE.md#12-two-tasks-on-the-same-code) develop the additional Hamiltonian model and native resources locally.
 
+**Rotated-patch comparison.** Use the [same-patch bridge](PRESKILL_BRIDGE.md#reversible-readout-and-calibration-on-one-rotated-patch) to identify a third experiment: repeated measurements on fresh blocks estimate the sign class of a static pure-$Z$ drift. The known magnitudes and that class determine the branch inverse used in the readout experiment.
+
 ### M26: Minimum gate locality forces a readout witness
 
 **Central question.** What does attaining the general protected-gate interaction bound imply for readout reversibility?
@@ -334,6 +337,8 @@ Each milestone gives a central question, an understanding target, earlier depend
 **Conceptual connection.** Saturating the gate's moment constraints forces an even logical representative that distance makes minimal after fixed qubits are removed. That representative is precisely a circuit capable of exposing logical information to readout.
 
 **Source pointers.** P §§7.10.1–7.10.4 supplies stabilizer and logical foundations. The operator moments and fixed-qubit proof are supplied in [Gate/readout theorem §2](../science/gate_readout_tradeoff.md#2-joint-theorem) and [Bridge §13](PRESKILL_BRIDGE.md#13-why-minimum-gate-order-forces-readout-loss), beyond the educational anchor.
+
+**Rotated-patch comparison.** Distinguish the generic order obstruction from the stronger bound for two-error transparency on the [odd rotated patch](../science/README.md#reversible-readout-on-a-calibratable-surface-code-patch). The same code has $r_S=\infty$ by support parity and needs order at least $d+6$ for a protected logical $Z$.
 
 ### M27: Optimal one-, two- and three-error gates coexist with $r_S=\infty$
 
@@ -375,10 +380,10 @@ Each milestone gives a central question, an understanding target, earlier depend
 
 **Central question.** What new information about a stabilizer code is obtained by combining the readout theorem, sharp error law, same-parameter family and gate consequences?
 
-**Understanding target.** Connect logical effects, exact-support separation, even circuits, all-recovery weak-angle loss and the physical-CNOT family into the main readout result. Then explain the joint locality obstruction and the protected one-, two-, three-error and entangling coexistence constructions on unchanged readout-safe codes. State which ingredients are inherited, which are proved here, and which assumptions belong to each operational task.
+**Understanding target.** Connect logical effects, exact-support separation, even circuits, all-recovery weak-angle loss and the physical-CNOT family into the main readout result. Explain the locality obstruction and the protected coexistence constructions on unchanged codes. On the odd rotated patch, distinguish the conditional inverse for a known unitary, the $d$-site calibration of a repeatable pure-$Z$ drift, and the interaction-order bound for protecting a logical $Z$ gate from discrete faults.
 
 **Dependencies and story role.** M12–M29. This completes the narrative by integrating its local mechanisms into their global meaning, significance and limits.
 
 **Conceptual connection.** Conventional code parameters leave out how the original syndrome measurement responds to coherent local rotations. The new invariant captures that response, constrains equality in a gate-resource theorem, and still permits exact protected encoded control under its separate model.
 
-**Source pointers.** P §§7.2–7.4, 7.10–7.11 and 7.17 supplies the common correction, stabilizer and concatenation foundation. [Interpretation](../science/interpretation.md), [Gate/readout theorem](../science/gate_readout_tradeoff.md), [Protected entanglers](../science/protected_entangling_gates.md), [Related work](../references/RELATED_WORK.md) and [Bridge §15](PRESKILL_BRIDGE.md#15-assemble-the-complete-statement) give the authoritative synthesis, attribution and separate operational boundaries.
+**Source pointers.** P §§7.2–7.4, 7.10–7.11, 7.14 and 7.17 supplies the common correction, stabilizer, support and concatenation foundation. [Interpretation](../science/interpretation.md), [Gate/readout theorem](../science/gate_readout_tradeoff.md), [Protected entanglers](../science/protected_entangling_gates.md), [Rotated-patch comparison](../science/README.md#reversible-readout-on-a-calibratable-surface-code-patch) and [Bridge §15](PRESKILL_BRIDGE.md#15-assemble-the-complete-statement) give the scientific synthesis and the assumptions of each experiment. [Related work](../references/RELATED_WORK.md) attributes the inherited mechanisms.

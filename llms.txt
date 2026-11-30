@@ -21,6 +21,9 @@ Readout science:
 - science/code_families.md: five-qubit seed, concatenation, one-physical-CNOT
   code conjugation, preserved parameters and ten-qubit physical witness.
 - science/interpretation.md: tensor factors, operation order and physical scope.
+- [Odd rotated surface-code patch](science/README.md#reversible-readout-on-a-calibratable-surface-code-patch):
+  support parity, r_S=infinity, branch recovery from the calibrated sign
+  class, and the separate protected-gate resource comparison.
 
 Protected-control coexistence, shared with Error-Transparent Locality:
 - science/gate_readout_tradeoff.md: minimum general order forces r(S)=d+1;
@@ -50,15 +53,16 @@ Learning:
   Preskill bridge and 30-milestone map.
 - learning/PRESKILL_BRIDGE.md: John Preskill, Quantum Information, Chapter 7,
   Quantum Error Correction, author-hosted draft updated March 2026. This is
-  the single educational anchor shared with Error-Transparent Locality.
+  the single educational anchor shared with both sister projects.
   This project's bridge selects chapter sections, translates notation and
   develops the additional syndrome-measurement and recovery arguments.
 - learning/MILESTONES.md: exactly M01-M30, with 12 background/preliminaries
   milestones and 18 narrative/innovation milestones. Each includes a central
   question, target, earlier dependencies, conceptual connection and sources.
-- [Sister project's Preskill bridge](https://github.com/GoGoKo699/Error-Transparent-Locality/blob/main/learning/PRESKILL_BRIDGE.md):
+- [Protected-gate Preskill bridge](https://github.com/GoGoKo699/Error-Transparent-Locality/blob/main/learning/PRESKILL_BRIDGE.md):
   the same chapter supports a distinct protected-gate bridge and milestone map.
-  Keep its unknown-time fault model separate from prescribed syndrome readout.
+- [Calibration Preskill bridge](https://github.com/GoGoKo699/Coherent-Syndrome-Calibration/blob/main/learning/PRESKILL_BRIDGE.md):
+  the same chapter supports the CSS sign and address argument.
 
 Preserve these distinctions:
 - S is the entire stabilizer group, not a generator list. Phase-free membership
@@ -68,6 +72,12 @@ Preserve these distinctions:
   logical word need not be a circuit.
 - r(S) and r_S denote the same invariant. Finite r is even and >=d; even d
   implies r=d. Infinity means exact recoverability for every product U.
+- On the odd rotated planar patch, all stabilizer supports are even and all
+  nontrivial logical supports odd. The calibration on that same code uses
+  repeatable static pure-Z drift and trusted signed pulses at d sites.
+  At known magnitudes, the recovered signs modulo X stabilizers determine the
+  branch channel. The separate exact two-fault logical-Z gate needs order at
+  least d+6 for odd d>=5, with sharp examples at d=5 and d=7.
 - Half-diamond error and entanglement infidelity need not coincide for general U.
   They coincide for the explicit repetition witnesses. Both worst-case optimized
   errors have exponent r for a fixed code; constants may depend on that code.

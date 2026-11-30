@@ -4,14 +4,15 @@
 
 The operation order is fixed: encode, apply the physical product unitary, measure the full **original** stabilizer syndrome, then recover. Recovery may know the entire unitary and receives both the syndrome and the remaining quantum state.
 
-## Sister projects: Protected Gates and Syndrome Readout
+## Sister projects: Protected Gates, Syndrome Readout, and Calibration
 
 | Sister repository | Central question |
 |---|---|
 | **[Error-Transparent Locality](https://github.com/GoGoKo699/Error-Transparent-Locality)** | Which native interaction order and coupling budget let a logical gate tolerate faults at unknown times? |
 | **[Syndrome Reversibility Distance](https://github.com/GoGoKo699/Syndrome-Reversibility-Distance) (this repository)** | When does the original syndrome measurement preserve logical information after a known product unitary? |
+| **[Coherent Syndrome Calibration](https://github.com/GoGoKo699/Coherent-Syndrome-Calibration)** | Which signs of a static coherent drift can be learned from its ordinary syndrome, and where do trusted phase pulses have to act? |
 
-The [shared gate/readout theorem](science/gate_readout_tradeoff.md) connects the two requirements on a fixed code. The gate and readout models retain separate assumptions.
+The [gate/readout theorem](science/gate_readout_tradeoff.md) connects minimum protected-gate order to syndrome reversibility. The [odd rotated surface-code example](science/README.md#reversible-readout-on-a-calibratable-surface-code-patch) adds calibration on the same physical code. There, every known product unitary remains reversible after the original syndrome measurement, and a shortest logical $Z$ string gives the $d$ signed-bias sites needed to learn the sign class of a static $Z$ drift. A logical $Z$ Hamiltonian transparent to Pauli faults of weight at most two has minimum order 13 at $d=7$, with $J/\omega=25$ at that order.
 
 ## Main results
 
@@ -79,10 +80,11 @@ Start with the [science guide](science/README.md) for a topic-based proof route,
 | Why do exact supports and minimal logical circuits classify reversibility? | [Support criterion](science/support_criterion.md) |
 | Why is the optimized exponent sharp, including rare syndromes? | [Error exponent](science/error_exponent.md) |
 | How can one physical CNOT preserve distance but change reversibility? | [Code families](science/code_families.md) |
+| How does calibration supply the sign information needed for recovery? | [Reversible readout on an odd rotated patch](science/README.md#reversible-readout-on-a-calibratable-surface-code-patch) |
 | What does the ordering mean physically? | [Interpretation](science/interpretation.md) |
 | Which ingredients come from prior research? | [Related work](references/RELATED_WORK.md) and [bibliography](references/references.bib) |
 
-The shared educational anchor is **John Preskill, _Quantum Information_, Chapter 7, “Quantum Error Correction”**, in the author-hosted draft updated March 2026. This project's [Preskill bridge](learning/PRESKILL_BRIDGE.md) maps selected sections and notation to syndrome readout and the additional channel-recovery steps. Its [30-milestone map](learning/MILESTONES.md) has 12 background/preliminaries and 18 narrative/innovation milestones, each with an understanding target, earlier dependencies, a conceptual connection and source pointers. The [learning guide](learning/README.md) enters this route; the [sister project's Preskill bridge](https://github.com/GoGoKo699/Error-Transparent-Locality/blob/main/learning/PRESKILL_BRIDGE.md) develops protected-gate dynamics with its own 30-milestone map. The [LLM guide](llms.txt) identifies the authoritative files and distinctions to preserve.
+The shared educational anchor is **John Preskill, _Quantum Information_, Chapter 7, “Quantum Error Correction”**, in the author-hosted draft updated March 2026. This project's [Preskill bridge](learning/PRESKILL_BRIDGE.md) maps selected sections and notation to syndrome readout and the additional channel-recovery steps. Its [30-milestone map](learning/MILESTONES.md) has 12 background/preliminaries and 18 narrative/innovation milestones. The [learning guide](learning/README.md) links the separate gate and calibration routes, and the [LLM guide](llms.txt) identifies the authoritative files and assumptions.
 
 The general outcome-conditioned recovery criterion and optimal-fidelity formula are established results of Gregoratti and Werner. The even-repetition mechanism is established in work of Huang, Doherty and Flammia. The [attribution account](references/RELATED_WORK.md) distinguishes these ingredients from the support/circuit classification and its operational consequences proved here.
 
