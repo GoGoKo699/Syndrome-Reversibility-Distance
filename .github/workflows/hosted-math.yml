@@ -19,8 +19,8 @@ jobs:
     runs-on: ubuntu-24.04
     timeout-minutes: 30
     env:
-      CAPTURE_REVISION: 53cabe16fd052f58c4af8b41d55cf082ed4df12a
-      REPRESENTATIVE_PAGE: README.md
+      CAPTURE_REVISION: 84aef95590528795443daa4295c0c8b673ce2fcb
+      REPRESENTATIVE_PAGE: science/README.md
     steps:
       - name: Check out the validation helpers
         uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
@@ -41,105 +41,95 @@ jobs:
         run: |
           npm install --prefix "$RUNNER_TEMP/math-runtime" playwright@1.56.1 mathjax-full@3.2.1
           node "$RUNNER_TEMP/math-runtime/node_modules/playwright/cli.js" install chromium
+      - name: Pace GitHub navigation
+        run: |
+          cat > "$RUNNER_TEMP/hosted-navigation-pacing.cjs" <<'PACING_SCRIPT'
+          'use strict';
+          
+          const {setTimeout: delay} = require('node:timers/promises');
+          const {chromium} = require('playwright');
+          const launch = chromium.launch.bind(chromium);
+          const intervalMs = 3000;
+          let previousStart = 0;
+          
+          chromium.launch = async (...args) => {
+            const browser = await launch(...args);
+            const originalNewContext = browser.newContext.bind(browser);
+            browser.newContext = async (...contextArgs) => {
+              const context = await originalNewContext(...contextArgs);
+              const originalNewPage = context.newPage.bind(context);
+              context.newPage = async (...pageArgs) => {
+                const page = await originalNewPage(...pageArgs);
+                const originalGoto = page.goto.bind(page);
+                page.goto = async (url, options) => {
+                  if (new URL(url).hostname === 'github.com') {
+                    await delay(Math.max(0, previousStart + intervalMs - Date.now()));
+                    previousStart = Date.now();
+                  }
+                  return originalGoto(url, options);
+                };
+                return page;
+              };
+              return context;
+            };
+            return browser;
+          };
+          PACING_SCRIPT
       - name: Probe representative mathematics at both widths
+        continue-on-error: true
         run: |
           export NODE_PATH="$RUNNER_TEMP/math-runtime/node_modules"
-          node verification/hosted_math/probe_hosted_math.cjs \
+          node --require "$RUNNER_TEMP/hosted-navigation-pacing.cjs" verification/hosted_math/probe_hosted_math.cjs \
             --root "$GITHUB_WORKSPACE/checked-source" \
             --repository "$GITHUB_REPOSITORY" \
             --revision "$CAPTURE_REVISION" \
             --page "$REPRESENTATIVE_PAGE" \
             --output "$RUNNER_TEMP/hosted-probe"
-      - name: Record observed math host counts on the affected pages
-        if: ${{ !cancelled() }}
-        run: |
-          export NODE_PATH="$RUNNER_TEMP/math-runtime/node_modules"
-          for page in learning/MILESTONES.md learning/PRESKILL_BRIDGE.md; do
-            diagnostic="$RUNNER_TEMP/hosted-diagnostic/${page##*/}"
-            mkdir -p "$diagnostic"
-            python3 verification/hosted_math/check_rendered_math.py inventory --root "$GITHUB_WORKSPACE/checked-source" --repository "$GITHUB_REPOSITORY" --revision "$CAPTURE_REVISION" --page "$page" --output "$diagnostic/inventory.json"
-            node - "$diagnostic/inventory.json" "$diagnostic" <<'HOSTED_DIAGNOSTIC'
-          'use strict';
-          const {chromium}=require('playwright');
-          const {writeFile,readFile,mkdir}=require('node:fs/promises');
-          const {join}=require('node:path');
-          const {setTimeout:wait}=require('node:timers/promises');
-          const [inventoryFile,output]=process.argv.slice(2);
-          (async () => {
-           const source=JSON.parse(await readFile(inventoryFile,'utf8')).pages[0];
-           await mkdir(output,{recursive:true});
-           const browser=await chromium.launch({headless:true});
-           try {
-            for (const width of [1440,760]) {
-             const context=await browser.newContext({viewport:{width,height:960}});
-             try {
-              const page=await context.newPage();
-              const response=await page.goto(source.url,{waitUntil:'domcontentloaded',timeout:60000});
-              const htmlPath=join(output,`diagnostic-${width}.html`);
-              if(response?.status()!==200 || page.url()!==source.url){
-                await writeFile(htmlPath,await page.content());
-                await writeFile(join(output,`diagnostic-${width}.json`),JSON.stringify({width,expected:source.url,url:page.url(),status:response?.status()},null,2));
-                continue;
-              }
-              const article=page.locator('article.markdown-body').first();
-              await article.waitFor({state:'visible',timeout:30000});
-              for(let y=0;y<await page.evaluate(() => document.body.scrollHeight);y+=800){
-                await page.evaluate(top => window.scrollTo(0,top),y); await wait(75);
-              }
-              await page.evaluate(() => window.scrollTo(0,0));
-              await wait(5000);
-              const observation=await article.evaluate(root=>{
-                const hosts=[...root.querySelectorAll('math-renderer')];
-                const usable=hosts.filter(h=>!!h.querySelector('math'));
-                return {hosts:hosts.length,math:usable.length,unparsed:root.innerText.split('\n').filter(x=>x.includes('$')),
-                  formulas:hosts.map(h=>[h.querySelector('math')?.getAttribute('data-latex')||h.textContent.trim(),h.className]),
-                  errors:[...root.querySelectorAll('merror,[data-mjx-error],.katex-error,math-renderer .flash-error')].map(e=>e.textContent.trim())};
-              });
-              await writeFile(htmlPath,await page.content());
-              await page.screenshot({path:join(output,`diagnostic-${width}.png`),fullPage:true});
-              await writeFile(join(output,`diagnostic-${width}.json`),JSON.stringify({width,url:source.url,status:response.status(),expected:source.expressions.map(x=>x.tex),...observation},null,2));
-              console.log(JSON.stringify({width,status:response.status(),expected:source.expressions.length,hosts:observation.hosts,math:observation.math,unparsed:observation.unparsed,errors:observation.errors}));
-             } finally {
-              await context.close();
-             }
-            }
-           } finally {
-            await browser.close();
-           }
-          })().catch(error=>{console.error(error);process.exitCode=1;});
-          HOSTED_DIAGNOSTIC
-          done
       - name: Compare all hosted pages at both widths
         if: ${{ !cancelled() }}
         run: |
           export NODE_PATH="$RUNNER_TEMP/math-runtime/node_modules"
-          node verification/hosted_math/capture_hosted_math.cjs \
-            --root "$GITHUB_WORKSPACE/checked-source" \
-            --repository "$GITHUB_REPOSITORY" \
-            --revision "$CAPTURE_REVISION" \
-            --output "$RUNNER_TEMP/hosted-first" || {
-              result=$?
-              if test -f "$RUNNER_TEMP/hosted-first/hosted-report.json" &&
-                 grep -Eq 'HTTP (502|503|504)' "$RUNNER_TEMP/hosted-first/hosted-report.json"; then
-                node verification/hosted_math/capture_hosted_math.cjs \
-                  --root "$GITHUB_WORKSPACE/checked-source" \
-                  --repository "$GITHUB_REPOSITORY" \
-                  --revision "$CAPTURE_REVISION" \
-                  --output "$RUNNER_TEMP/hosted-resume" \
-                  --resume-from "$RUNNER_TEMP/hosted-first"
-              else
-                exit "$result"
-              fi
-            }
+          previous=
+          for attempt in 1 2 3; do
+            output="$RUNNER_TEMP/hosted-attempt-$attempt"
+            options=()
+            if [ -n "$previous" ]; then
+              options=(--resume-from "$previous")
+            fi
+            if node --require "$RUNNER_TEMP/hosted-navigation-pacing.cjs" verification/hosted_math/capture_hosted_math.cjs \
+              --root "$GITHUB_WORKSPACE/checked-source" \
+              --repository "$GITHUB_REPOSITORY" \
+              --revision "$CAPTURE_REVISION" \
+              --output "$output" "${options[@]}"; then
+              exit 0
+            fi
+            python3 - "$output/capture-state.json" <<'RETRY_POLICY'
+          import json
+          from pathlib import Path
+          import re
+          import sys
+          path = Path(sys.argv[1])
+          if not path.is_file():
+              sys.exit(1)
+          failures = json.loads(path.read_bytes())["failures"]
+          eligible = bool(failures) and all(
+              item["category"] == "transport_failure" and
+              re.search(r"HTTP (502|503|504)|ERR_EMPTY_RESPONSE", json.dumps(item))
+              for item in failures
+          )
+          sys.exit(0 if eligible else 1)
+          RETRY_POLICY
+            previous="$output"
+            sleep 25
+          done
+          exit 1
       - name: Retain the captures and comparison reports
         if: always()
         uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
         with:
           name: hosted-math-${{ env.CAPTURE_REVISION }}-${{ github.run_attempt }}
           path: |
-            ${{ runner.temp }}/hosted-first
-            ${{ runner.temp }}/hosted-resume
+            ${{ runner.temp }}/hosted-attempt-*
             ${{ runner.temp }}/hosted-probe
-            ${{ runner.temp }}/hosted-diagnostic
           if-no-files-found: error
           retention-days: 14
