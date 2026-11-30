@@ -6,7 +6,7 @@ This bridge follows the [30-milestone map](MILESTONES.md). It develops the conne
 
 ## 1. The single educational anchor
 
-This project and [Error-Transparent Locality](https://github.com/GoGoKo699/Error-Transparent-Locality) use one common educational anchor: **John Preskill, *Quantum Information*, Chapter 7, “Quantum Error Correction,” updated March 2026**. The [author's course index](https://preskill.caltech.edu/ph229/index.html) links the [official chapter](https://www.preskill.caltech.edu/ph219/chap7_26_6A.pdf). Printed page numbers below are six smaller than PDF viewer page numbers.
+This project shares one educational anchor with [Error-Transparent Locality](https://github.com/GoGoKo699/Error-Transparent-Locality) and [Coherent Syndrome Calibration](https://github.com/GoGoKo699/Coherent-Syndrome-Calibration). The [author-hosted chapter](https://www.preskill.caltech.edu/ph219/chap7_26_6A.pdf) is John Preskill's *Quantum Information*, Chapter 7, “Quantum Error Correction,” updated March 2026. Printed page numbers below are six smaller than PDF viewer page numbers.
 
 The common foundation starts with exact correction, information leakage and a reference system, then develops stabilizers, logical operators, the five-qubit code and concatenation. This bridge follows those ideas into the readout experiment; the [companion gate bridge](https://github.com/GoGoKo699/Error-Transparent-Locality/blob/main/learning/PRESKILL_BRIDGE.md) follows them into protected dynamics.
 
@@ -19,6 +19,7 @@ The common foundation starts with exact correction, information leakage and a re
 | [§§7.10.1–7.10.2](https://www.preskill.caltech.edu/ph219/chap7_26_6A.pdf#page=33), including Eqs. (7.116) and (7.129)–(7.132) | 27–31 | Stabilizers, the real-Pauli convention and binary symplectic notation |
 | [§7.10.4, “Encoded qubits”](https://www.preskill.caltech.edu/ph219/chap7_26_6A.pdf#page=39) | 33–34 | The logical Pauli quotient and encoded operators |
 | [§7.11, “The 5-Qubit Code”](https://www.preskill.caltech.edu/ph219/chap7_26_6A.pdf#page=40), including Eq. (7.150) | 34–37 | The standard five-qubit seed and syndrome measurement |
+| [§7.14](https://www.preskill.caltech.edu/ph219/chap7_26_6A.pdf#page=49) and [§§7.18.2–7.18.4](https://www.preskill.caltech.edu/ph219/chap7_26_6A.pdf#page=60) | 43–44, 54–55 | Complementary supports, CSS chains and planar logical strings for the three experiments on a rotated patch |
 | [§7.17, “Concatenated codes”](https://www.preskill.caltech.edu/ph219/chap7_26_6A.pdf#page=54) | 48–50 | Inner and outer encoding and multiplicative distance bounds |
 
 The chapter's fault-tolerance discussions are background context. The present readout measurement is ideal, and the weak-angle limit fixes the code before taking the angle to zero. The local Clifford and CNOT rules needed below are derived in §3; channel metrics and the record-assisted recovery optimizer are supplied in §§4–6. The chapter is not assigned as a source for those additional theorems.
@@ -41,6 +42,8 @@ The map has 12 background/preliminaries milestones and 18 narrative/innovation m
 | M25–M26 | Separate gate/readout models and their joint locality theorem: §§12–13 |
 | M27–M29 | Optimal protected axes, fixed-code entanglers and resource scope: §14 |
 | M30 | The complete scientific account: §15 |
+
+M25, M26 and M30 also use [the comparison on one rotated patch](#reversible-readout-and-calibration-on-one-rotated-patch) below.
 
 ## 3. Translate the notation before comparing statements
 
@@ -463,7 +466,7 @@ First remove physically fixed qubits. A weight-one stabilizer fixes its site in 
 Group the reduced Hamiltonian by physical Pauli weight and remove scalar parts after logical compression. If $A_w$ is its traceless logical component at weight $w$ and $A=[h_L]_0\ne0$, the gate's operator moment identities read
 
 ```math
-A_w=0\quad(w<d),\qquad
+A_w=0\quad(w\lt d),\qquad
 \sum_wA_w=A,\qquad
 \sum_ww^jA_w=0\quad(1\le j\le t).
 ```
@@ -504,7 +507,7 @@ On an error image lighter than $a$, the two gates have identical action. Their d
 
 ```math
 \Delta_{a,\beta}EV=0
-\qquad\text{if }\mathrm{wt}(E)<a.
+\qquad\text{if }\mathrm{wt}(E)\lt a.
 ```
 
 This is a full error-image identity, rather than a scalar expectation-value condition. It makes high total-degree terms vanish when the total physical error weight is small. The three-error construction lifts the complete hierarchy by tensoring increments whose index sum is at most three. The proof tracks coefficient signs to attain the coupling bound after collecting native words; arbitrary independently chosen optimal gates need not supply that sign compatibility.
@@ -558,3 +561,11 @@ The joint consequence uses that circuit theorem with the gate's operator moments
 The [map's final synthesis](MILESTONES.md#m30-the-complete-scientific-account) and [physical interpretation](../science/interpretation.md) retain the operational boundaries. In the readout theorem, recovery knows the specified product unitary and acts only after the fixed ideal full measurement. The asymptotic theorem fixes the code before taking $\theta\to0$; its constants can depend on that code. The same-parameter family encodes two logical qubits and supplies exact values of $r$, without a constant-rate or uniform-threshold claim. Gate coexistence retains the independent error-transparent Hamiltonian model.
 
 The single anchor supplies the stabilizer language. Established research supplies the outcome-assisted recovery optimum and even-repetition mechanism. The scientific pages prove the support classification, circuit and exponent consequences, equal-parameter family, and shared gate-resource and coexistence results. [Related work](../references/RELATED_WORK.md) records the attribution boundaries; the [learning route](README.md) points directly to the relevant explanations and proofs.
+
+### Reversible readout and calibration on one rotated patch
+
+Section 7.10.4 identifies a logical Pauli by its coset modulo stabilizers. On an odd rotated CSS patch, every representative of a nontrivial logical coset is odd, and every stabilizer is even. The [same-patch proof](../science/README.md#reversible-readout-on-a-calibratable-surface-code-patch) applies the support criterion to all product unitaries. Once a product unitary is known, each nonzero branch of the original syndrome measurement can be inverted.
+
+Section 7.14 explains why the location of a logical support matters. For a static pure $Z$ drift with known magnitudes, the [calibration bridge](https://github.com/GoGoKo699/Coherent-Syndrome-Calibration/blob/main/learning/PRESKILL_BRIDGE.md) uses that support idea to locate a shortest logical $Z$ string for trusted signed pulses. Recovering the rotation signs modulo $X$ stabilizers is sufficient. Changing the representative multiplies each branch by a scalar sign and leaves its quantum channel unchanged. This explains how the calibration supplies the information used by the recovery.
+
+On the same fixed code, exact transparency to two Pauli faults is a separate requirement on a continuous native logical $Z$ generator. The [gate proof](https://github.com/GoGoKo699/Error-Transparent-Locality/blob/e80c50c43b991cddd33020a1390cf63cb03bf6f7/science/rotated_surface_patch.md) shows how pairwise incidence constraints can force a higher order even with perfectly reversible readout. The minimum order is $d+6$ at $d=5$ and $d=7$; the same lower bound applies at every larger odd $d$.

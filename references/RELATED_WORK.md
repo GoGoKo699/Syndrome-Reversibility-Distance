@@ -40,6 +40,8 @@ Theorem 2 proves syndrome-conditioned logical unitarity for a one-logical-qubit 
 
 The support criterion gives necessity and sufficiency for arbitrary qubit stabilizer codes and any number of logical qubits within the product-unitary class; its five-qubit example is non-CSS. The physical classes differ: the time-reversal theorem also covers certain entangling unitaries, while the classification here is specifically for products.
 
+On the odd rotated planar patch, [Darmawan, Appendix A](https://arxiv.org/pdf/2403.08706#page=15) establishes conditional logical unitarity for products of single-qubit unitaries. Cheng et al. extend the result to the stated class of CSS codes and the time-reversal condition. The [comparison across the three projects](../science/README.md#reversible-readout-on-a-calibratable-surface-code-patch) uses that reversible readout alongside sign calibration and protected-gate bounds on the same encoding.
+
 ## Huang–Doherty–Flammia: coherent-error scaling
 
 E. Huang, A. C. Doherty, and S. T. Flammia, *Performance of quantum error correction with coherent errors*, Physical Review A **99**, 022313 (2019). [Article](https://doi.org/10.1103/PhysRevA.99.022313) · [arXiv v2](https://arxiv.org/html/1805.08227v2).
