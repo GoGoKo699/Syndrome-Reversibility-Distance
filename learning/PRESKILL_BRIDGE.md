@@ -466,7 +466,7 @@ First remove physically fixed qubits. A weight-one stabilizer fixes its site in 
 Group the reduced Hamiltonian by physical Pauli weight and remove scalar parts after logical compression. If $A_w$ is its traceless logical component at weight $w$ and $A=[h_L]_0\ne0$, the gate's operator moment identities read
 
 ```math
-A_w=0\quad(w<d),\qquad
+A_w=0\quad(w\lt d),\qquad
 \sum_wA_w=A,\qquad
 \sum_ww^jA_w=0\quad(1\le j\le t).
 ```
@@ -507,7 +507,7 @@ On an error image lighter than $a$, the two gates have identical action. Their d
 
 ```math
 \Delta_{a,\beta}EV=0
-\qquad\text{if }\mathrm{wt}(E)<a.
+\qquad\text{if }\mathrm{wt}(E)\lt a.
 ```
 
 This is a full error-image identity, rather than a scalar expectation-value condition. It makes high total-degree terms vanish when the total physical error weight is small. The three-error construction lifts the complete hierarchy by tensoring increments whose index sum is at most three. The proof tracks coefficient signs to attain the coupling bound after collecting native words; arbitrary independently chosen optimal gates need not supply that sign compatibility.

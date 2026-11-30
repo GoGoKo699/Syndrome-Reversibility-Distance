@@ -220,7 +220,7 @@ Each milestone gives a central question, an understanding target, earlier depend
 
 **Central question.** Why does an outcome with very small probability not spoil the weak-angle exponent?
 
-**Understanding target.** Form the collision polynomial $B_S(x)=\sum_{(g,L)}x^{\mathrm{wt}(gL)}$. For bounded local generators, relate the sum of nonscalar branch effects to $B_S(|\theta|)$. Explain how polar recovery, the double-commutator channel identity and a square-root norm estimate bound the error without division by a branch probability. Obtain $e_{\mathrm{opt}}\le\varepsilon_{\mathrm{opt}}\le\min\{1,B_S(|\theta|)\}$ for $|\theta|\le1$.
+**Understanding target.** Form the collision polynomial $B_S(x)=\sum_{(g,L)}x^{\mathrm{wt}(gL)}$. For bounded local generators, relate the sum of nonscalar branch effects to $B_S(|\theta|)$. Explain how polar recovery, the double-commutator channel identity and a square-root norm estimate bound the error without division by a branch probability. Obtain $`e_{\mathrm{opt}}\le\varepsilon_{\mathrm{opt}}\le\min\{1,B_S(|\theta|)\}`$ for $|\theta|\le1$.
 
 **Dependencies and story role.** M06, M09, M10, M13, M15. This establishes the uniform half of the quantitative theorem before choosing any adverse rotation.
 
