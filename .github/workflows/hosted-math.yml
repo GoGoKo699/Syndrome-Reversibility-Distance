@@ -19,8 +19,15 @@ jobs:
     runs-on: ubuntu-24.04
     timeout-minutes: 30
     env:
-      CAPTURE_REVISION: 84aef95590528795443daa4295c0c8b673ce2fcb
+      CAPTURE_REVISION: 218a6e12d9f1a1bd444c4af0fb304d112cb5aded
       REPRESENTATIVE_PAGE: science/README.md
+      CAPTURE_PAGES: |
+        README.md
+        learning/MILESTONES.md
+        learning/PRESKILL_BRIDGE.md
+        learning/README.md
+        references/RELATED_WORK.md
+        science/README.md
     steps:
       - name: Check out the validation helpers
         uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
@@ -85,10 +92,16 @@ jobs:
             --revision "$CAPTURE_REVISION" \
             --page "$REPRESENTATIVE_PAGE" \
             --output "$RUNNER_TEMP/hosted-probe"
-      - name: Compare all hosted pages at both widths
+      - name: Compare every changed Markdown page at both widths
         if: ${{ !cancelled() }}
         run: |
           export NODE_PATH="$RUNNER_TEMP/math-runtime/node_modules"
+          page_arguments=()
+          while IFS= read -r page; do
+            if [ -n "$page" ]; then page_arguments+=(--page "$page"); fi
+          done <<< "$CAPTURE_PAGES"
+          test "${#page_arguments[@]}" -gt 0
+          printf '%s' "$CAPTURE_PAGES" > "$RUNNER_TEMP/hosted-scope.txt"
           previous=
           for attempt in 1 2 3; do
             output="$RUNNER_TEMP/hosted-attempt-$attempt"
@@ -100,7 +113,7 @@ jobs:
               --root "$GITHUB_WORKSPACE/checked-source" \
               --repository "$GITHUB_REPOSITORY" \
               --revision "$CAPTURE_REVISION" \
-              --output "$output" "${options[@]}"; then
+              --output "$output" "${page_arguments[@]}" "${options[@]}"; then
               exit 0
             fi
             python3 - "$output/capture-state.json" <<'RETRY_POLICY'
@@ -131,5 +144,6 @@ jobs:
           path: |
             ${{ runner.temp }}/hosted-attempt-*
             ${{ runner.temp }}/hosted-probe
+            ${{ runner.temp }}/hosted-scope.txt
           if-no-files-found: error
           retention-days: 14
